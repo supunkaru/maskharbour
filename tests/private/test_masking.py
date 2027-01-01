@@ -105,7 +105,7 @@ def test_json_stays_valid(make):
     assert restore_json({"x": "[CUSTOM_1]"}, nasty)["x"] == nasty["[CUSTOM_1]"]
 
 
-@pytest.mark.parametrize("text", ["Aaaa" * 9000, "Dear Bbbb Cccc " * 3000, "Aaa Bbb of " * 4000, "[" * 30_000, "](" * 15_000, "born on " * 5000, "password for " * 4000, "O'" * 15_000, "Aa-" * 9000])
+@pytest.mark.parametrize("text", ["Aaaa" * 9000, "Dear Bbbb Cccc " * 3000, "Aaa Bbb of " * 4000, "[" * 30_000, "](" * 15_000, "born on " * 5000, "password for " * 4000, "O'" * 15_000, "Aa-" * 9000, "1 " * 90_000, "1(" * 60_000, "call " * 30_000])
 def test_long_input_stays_fast(make, text):
     m, began = make(), time.time()
     m.mask(MemoryCase(), text)
@@ -132,3 +132,38 @@ def test_misspelled_password_and_whole_names(make):
         assert "bluebird77" not in go(m, f"her {word} is bluebird77")[0]
     out, _ = go(m, "His manager Mei Lin Chen approved leave.")
     assert out == "His manager [PERSON_1] approved leave."
+
+
+@pytest.mark.parametrize("text", [
+    "my number is 9876543210", "call me on 98765 43210", "9876543210 is my number", "WhatsApp 9876543210", "give her a ring on 98765-43210 tonight",
+    "call 4155552671", "mera number 9876543210 hai", "Sarah's mobile: 9876543210.", "call 91 98765 43210", "text 415 555 2672", "call 9123456780 or 9876543210"])
+def test_ten_digit_phones_without_a_country_code(make, text):
+    out, _ = go(make(), text)
+    assert "[PHONE_1]" in out and not any(n in out for n in ("3210", "2671", "2672", "6780"))
+
+
+@pytest.mark.parametrize("text", [
+    "my order number is 9876543210", "please call about ticket 9876543210", "the size is 9876543210 bytes", "timestamp 1767225600", "invoice number 7712345678 is late, call me"])
+def test_reference_numbers_are_not_phones(make, text):
+    assert "PHONE" not in go(make(), text)[0]
+
+
+@pytest.mark.parametrize("upi", ["9876543210@ybl", "919876543210@paytm", "priya.sharma@okaxis", "priya@oksbi"])
+def test_upi_ids(make, upi):
+    assert go(make(), f"send it to {upi}, thanks")[0] == "send it to [BANK_1], thanks"
+
+
+@pytest.mark.parametrize("text", [
+    "Mi número es 612 34 56 78", "ruf mich an: 15123456789", "meu celular é (11) 91234-5678", "numaram: 532 123 45 67", "позвоните 9123456789",
+    "我的电话是13812345678", "電話は090-1234-5678です", "전화번호는 010-1234-5678입니다", "मेरा नंबर ९८७६५४३२१० है", "رقم هاتفي 0501234567",
+    "මගේ දුරකථන අංකය 0771234567", "my number is 712 345", "ring 8123 4567", "office, +44 (0)20 7946 0958", "office, +687 20.12.34", "office, 0061 412 345 678"])
+def test_phones_from_any_country(make, text):
+    out, _ = go(make(), text)
+    assert "[PHONE_1]" in out and not any(c.isdigit() for c in out.replace("[PHONE_1]", ""))
+
+
+@pytest.mark.parametrize("text", [
+    "call me at 10:30 on 2026-01-02", "he called at 2026-01-02 10:30", "the number of rows is 1234567", "numbers from 2024-2026", "my budget number is $1200000",
+    "contact us before 31/12/2026", "reach 1 000 000 users", "call it on 12.05.2026", "phone 15 costs 1499 and phone 16 costs 1699"])
+def test_dates_and_amounts_near_a_phone_word(make, text):
+    assert go(make(), text)[0] == text

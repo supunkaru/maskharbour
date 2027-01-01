@@ -20,6 +20,11 @@ _MCC = {
     "EU": "(?:20[2468]|21[46]|22[268]|23[028]|24[04678]|26[028]|27[028]|28[04]|29[3])",
 }  # fmt: skip
 
+_UPI = (
+    "ybl|ibl|axl|upi|paytm|ptsbi|ptaxis|ptyes|pthdfc|apl|yapl|rapl|ok(?:axis|hdfcbank|icici|sbi)|wa(?:axis|hdfcbank|icici|sbi)"
+    "|axisbank|hdfcbank|icici|sbi|kotak|yesbank|idfcbank|barodampay|postbank|airtel|freecharge|ikwik|jupiteraxis|naviaxis"
+)
+
 def labelled(labels: str, value: str) -> re.Pattern[str]:
     return re.compile(rf"(?<![A-Za-z])(?i:{labels})(?![a-z]|[A-Z]{{2}})[^\d\n]{{0,20}}?(?P<v>{value})(?![A-Za-z0-9])")
 
@@ -102,6 +107,9 @@ SHAPED: dict[str, list[tuple[str, re.Pattern[str], object]]] = {
     "IN": [
         ("AADHAAR", shaped(r"[2-9]\d{3}[ -]\d{4}[ -]\d{4}"), ck.aadhaar),
         ("TAX_ID", shaped(r"[A-Z]{3}[ABCFGHJLPT][A-Z]\d{4}[A-Z]"), None),
+        # UPI payment IDs: a mobile number or a name, then @ and the bank or app, with no dot.
+        ("BANK", re.compile(r"(?<![\w.+-])(?:91)?[6-9]\d{9}@[A-Za-z][A-Za-z0-9]{1,20}(?![\w-]|\.\w)"), None),
+        ("BANK", re.compile(rf"(?<![\w.+-])[\w.-]{{2,64}}@(?i:{_UPI})(?![\w-]|\.\w)"), None),
     ],
     "LK": [("NATIONAL_ID", shaped(r"\d{9}[VvXx]"), None)],
     "SG": [("NATIONAL_ID", shaped(r"[STFG]\d{7}[A-Z]"), ck.nric)],

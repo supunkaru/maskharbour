@@ -75,7 +75,7 @@ _LABELLED = [
     ("IMEI", labelled(r"imei(?:sv)?|pei", r"\d{2}[ -]?\d{6}[ -]?\d{6}[ -]?\d{1,2}|\d{14,16}")),
     ("ICCID", labelled(r"iccid|sim[ _-]?(?:serial|card)", r"\d{18,20}")),
     ("PHONE", labelled(r"msisdn|gpsi|phone|mobile|tel|telephone|fax|caller|calling|called",
-                        r"\+?\(?\d(?:[ ()-]{0,2}\d){7,14}")),
+                        r"(?!(?:19|20)\d\d-\d\d-\d\d)\+?\(?\d(?:[ ()-]{0,2}\d){7,14}")),
     ("SAD", labelled(r"cvv2?|cvc2?|cid|card (?:security|verification) (?:code|value)", r"\d{3,4}")),
     ("SAD", labelled(r"pin(?:[ _-]?(?:block|code|number))?", r"\d{4,6}|[0-9A-F]{16}")),
     ("HEALTH_ID", coded(r"mrn|medical[ _-]?record|patient[ _-]?id|health[ _-]?plan|member[ _-]?id|policy[ _-]?id|beneficiary", r"(?=[A-Z-]*\d)[A-Z0-9][A-Z0-9-]{4,19}")),
@@ -106,7 +106,9 @@ _SHAPED = [
         lambda v: len(ck.digits(v)) == 16 and ck.luhn(v)),
     ("CARD", re.compile(rf"{_NUM_L}3[47]\d{{2}}[ -]?\d{{6}}[ -]?\d{{5}}{_NUM_R}"), ck.luhn),
     ("ICCID", re.compile(rf"{_NUM_L}8961\d{{14,16}}{_NUM_R}"), None),
-    ("PHONE", re.compile(r"(?<![\w.\-+])\+[1-9]\d{0,2}(?:[ -]?\d){7,12}(?![\w-])"), None),
+    # A country code: any layout, such as +44 (0)20 7946 0958 or +687 20.12.34.
+    ("PHONE", re.compile(r"(?<![A-Za-z\d_.\-+])\+[1-9](?:[ ().-]{0,2}\d){7,14}(?![A-Za-z\d_]|-\d)"), None),
+    ("PHONE", re.compile(r"(?<![A-Za-z\d_.\-+])\+(?:290|500|682|683|690|677|247)[ -]?\d{4,5}(?![A-Za-z\d_-])"), None),
 ]  # fmt: skip
 
 _SECRETS = [

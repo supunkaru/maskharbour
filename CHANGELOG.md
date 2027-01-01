@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.2, 1 January 2027
+
+- Chat: phone numbers from almost any country are hidden as people type them, with no country code or leading zero, when a word such as "number", "call" or "WhatsApp" is near. It knows these words in more than 20 languages. Order numbers, dates and amounts are left alone.
+- Logs and chat: numbers with a country code are hidden in more layouts, such as +44 (0)20 7946 0958 and +687 20.12.34.
+- Logs: a date after a word such as "called" is no longer taken for a phone number.
+- Logs and chat: UPI payment IDs, such as a mobile number followed by @ybl, are hidden.
+- Thanks to the reader who reported both gaps.
+
 ## 1.2.1, 1 January 2027
 
 - Large files: if you hide or show more text after masking, the earlier copy is deleted, so an old copy cannot be downloaded by mistake.

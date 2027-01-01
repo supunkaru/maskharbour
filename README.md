@@ -112,12 +112,12 @@ Sends findings to email, Slack, Teams, Discord, Mattermost, PagerDuty, Jira, Ser
 |---|---|
 | People | Names, usernames, email addresses, phone numbers, street addresses, dates of birth |
 | Systems | Hostnames, internal domains, internal IP addresses, MAC addresses |
-| Payment | Card numbers, security codes, bank accounts, IBANs |
+| Payment | Card numbers, security codes, bank accounts, IBANs, UPI payment IDs |
 | ID numbers | TFN, Medicare, ABN, SSN, SIN, Aadhaar, NHS and other national, tax and health numbers |
 | Mobile networks | IMSI, IMEI |
 | Secrets | Passwords, API keys, access tokens, private keys |
 
-There are rules for Australia, the US, the UK, Canada, New Zealand, the EU, India, Sri Lanka, Singapore, Japan, South Korea, the UAE, Brazil and South Africa. Coverage is deeper for some than others.
+There are rules for Australia, the US, the UK, Canada, New Zealand, the EU, India, Sri Lanka, Singapore, Japan, South Korea, the UAE, Brazil and South Africa. Coverage is deeper for some than others. Phone numbers work for almost every country: with a country code anywhere, and in chat also as people type them locally, when a word such as "number" or "call" is near.
 
 Most values become a numbered token, so the AI can still tell two people apart. Passwords, keys and card security codes are removed for good and never put back. You can add your own domains, words, and a list of staff and host names.
 
