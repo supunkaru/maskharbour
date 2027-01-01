@@ -205,7 +205,7 @@ The [threat model](docs/threat-model.md) lists each attack considered, and what 
 
 ## How well it works
 
-These results come from made-up text, with formats the rules had not been written for.
+These results come from made-up text. The first and last rows use formats the rules had never seen. The middle two use formats they were tuned on.
 
 | Test | Hidden |
 |---|---|
