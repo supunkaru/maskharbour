@@ -1,0 +1,51 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "maskharbour"
+version = "1.2.1"
+description = "Use AI on security logs and everyday work without giving it your private data."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["ai-gateway", "security", "privacy", "pii", "soc", "llm", "ollama", "siem", "mitre-attack"]
+dependencies = [
+  "cryptography>=43",
+  "fastapi>=0.115",
+  "evtx>=0.8",
+  "httpx>=0.27,<1",
+  "segno>=1.6",
+  "tomli>=2; python_version < '3.11'",
+  "uvicorn>=0.30",
+]
+
+[project.optional-dependencies]
+ner = ["spacy>=3.8,<3.9"]
+bench = ["presidio-analyzer>=2.2.355"]
+dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.6"]
+clients = ["openai>=1", "anthropic>=0.40"]
+
+[project.scripts]
+maskharbour = "maskharbour.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/maskharbour"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "S", "SIM"]
+ignore = ["E501", "SIM905"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]
+"benchmarks/*" = ["S"]
+"examples/*" = ["S"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

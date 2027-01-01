@@ -1,0 +1,37 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e '.[ner,dev,clients]' -r model-requirement.txt
+      - run: ruff check .
+      - run: pytest --cov=maskharbour --cov-fail-under=90
+      - run: python benchmarks/run.py --min-recall 0.94
+      - run: python benchmarks/chat.py
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t maskharbour .
+      - name: Check that the container starts
+        run: |
+          docker run -d --name app maskharbour
+          for i in $(seq 20); do
+            docker exec app python -c "import urllib.request as u; u.urlopen('http://127.0.0.1:8100/health')" && exit 0
+            sleep 2
+          done
+          docker logs app
+          exit 1

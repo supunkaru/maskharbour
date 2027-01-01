@@ -1,0 +1,17 @@
+# For Linux with Ollama already running on the same machine.
+# Host networking lets the container reach Ollama on 127.0.0.1 without exposing Ollama.
+services:
+  maskharbour:
+    build: .
+    network_mode: host
+    command: ["serve", "--host", "127.0.0.1", "--port", "8100"]
+    environment:
+      MASKHARBOUR_LLM_MODEL: ${MASKHARBOUR_LLM_MODEL:-llama3.2}
+    volumes: ["vault:/data"]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+volumes:
+  vault:

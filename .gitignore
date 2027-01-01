@@ -1,0 +1,22 @@
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+dist/
+build/
+
+# Never commit these
+.env
+config.toml
+directory.csv
+!examples/directory.csv
+*.key
+*.db
+*.db-wal
+*.db-shm
+*.pem
+*.log
+!examples/sample.log
+*.mhb

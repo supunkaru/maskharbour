@@ -1,0 +1,31 @@
+# Most settings can be changed on the Settings page, and those win over this file.
+# Every setting can also be an environment variable, for example MASKHARBOUR_LLM_MODEL.
+
+# data_dir = "~/.maskharbour"      # databases and the encryption key
+# allowed_hosts = ["localhost", "127.0.0.1", "[::1]"]  # add your server name if others connect
+# max_chars = 200000             # longest log text for one analysis
+# max_file_mb = 250              # largest log file to upload and mask
+
+llm_provider = "ollama"          # ollama, or openai for any OpenAI-compatible API
+llm_url = "http://127.0.0.1:11434"
+llm_model = "llama3.2"
+llm_timeout = 600                # seconds for one answer
+llm_context = 8192
+allow_remote_llm = false         # must be true before masked logs may leave your network
+
+require_mfa = true
+idle_minutes = 15
+ttl_hours = 720                  # cases are deleted after this
+
+# internal_domains = ["yourcompany.com"]
+# regions = ["AU", "US"]         # all countries if left out
+# frameworks = ["hipaa", "pci", "soc2", "iso27001", "gdpr", "ccpa", "au_privacy", "nist_csf"]
+
+# Backups. Set the passphrase on the Backups page, or here:
+# backup_passphrase = ""         # at least 12 characters
+# backup_every = "daily"         # off, daily or weekly
+# backup_keep = 14
+# backup_dir = "/mnt/backup/maskharbour"
+
+# requests_per_minute = 60       # chat and gateway, for each person
+# report_every = "weekly"        # summary to your email destinations

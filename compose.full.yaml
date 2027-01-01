@@ -1,0 +1,27 @@
+# For any machine with Docker. Runs MaskHarbour and Ollama together.
+# The page is published on 127.0.0.1 only. Put a proxy with HTTPS in front to share it.
+# Get the setup code with: docker compose logs maskharbour
+#   docker compose -f compose.full.yaml up -d --build
+#   docker compose -f compose.full.yaml exec ollama ollama pull llama3.2
+services:
+  maskharbour:
+    build: .
+    command: ["serve", "--host", "0.0.0.0", "--port", "8100", "--behind-proxy"]
+    ports: ["127.0.0.1:8100:8100"]
+    environment:
+      MASKHARBOUR_LLM_URL: http://ollama:11434
+      MASKHARBOUR_LLM_MODEL: ${MASKHARBOUR_LLM_MODEL:-llama3.2}
+    volumes: ["vault:/data"]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on: [ollama]
+    restart: unless-stopped
+  ollama:
+    image: ollama/ollama:latest
+    volumes: ["models:/root/.ollama"]
+    restart: unless-stopped
+volumes:
+  vault:
+  models:
